@@ -1,0 +1,53 @@
+#clock i{color:var(--accent)}
+#clock time{font:700 15px/1 Arial;font-variant-numeric:tabular-nums}
+#panel[data-mode=clock]{width:min(680px,96vw);max-height:96dvh}
+#climate{display:grid;grid-template-columns:1.06fr 1fr;gap:20px;padding:3px 0}
+#climate section{min-width:0;display:flex;flex-direction:column;gap:8px}
+#climate section+section{padding-left:20px;border-left:1px solid var(--line)}
+#climate svg{width:20px;height:20px;flex:none}
+#climate button{
+ min-height:46px;min-width:0;padding:0 6px;gap:6px;border-radius:11px;
+ background:#ffffff0d;border:1px solid #ffffff17
+}
+.climateTitle,#lamps,.hourMarks{display:flex;align-items:center}
+.climateTitle,.hourMarks{justify-content:space-between}
+.climateTitle{height:36px}
+.climateTitle b{font-size:17px}
+.climateTitle>span,#weatherStatus,.hourMarks{font-size:12px;color:#c3d2d0}
+#timeDisplay{font:700 32px/1 Arial;color:var(--accent)}
+#lamps{gap:6px}
+#lamps.lit svg{color:var(--accent)}
+#hour{
+ width:100%;margin:-5px 0 -12px;height:44px;cursor:pointer;appearance:none;touch-action:none;
+ background:linear-gradient(90deg,#586c98,#ffb071 25%,#fff3b0 36%,#99deff 50%,#ffad76 75%,#586c98) center / calc(100% - 12px) 6px no-repeat
+}
+#hour::-webkit-slider-thumb{appearance:none;box-sizing:border-box;width:22px;height:22px;border:3px solid #fff;background:#17302a;border-radius:50%;box-shadow:0 2px 7px #0006}
+#hour::-moz-range-thumb{width:16px;height:16px;border:3px solid #fff;background:#17302a;border-radius:50%;box-shadow:0 2px 7px #0006}
+.hourMarks{padding:0 4px;pointer-events:none}
+#times,#playback,#weathers{display:grid;gap:7px}
+#times{grid-template-columns:repeat(4,1fr);margin-top:auto}
+#playback,#weathers{grid-template-columns:repeat(3,1fr)}
+#playback svg{width:18px;height:18px}
+#weathers{flex:1;grid-template-rows:1fr 1fr}
+#weathers button{flex-direction:column;min-height:60px}
+#weathers svg{width:23px;height:23px}
+#weatherStatus{text-align:center;line-height:18px;min-height:18px}
+@media(max-width:640px){
+ #climate{gap:12px}
+ #climate section+section{padding-left:12px}
+ #climate button{font-size:13px;gap:4px}
+}
+@media(max-width:545px){
+ #panel[data-mode=clock]{width:min(370px,95vw)}
+ #climate{grid-template-columns:1fr;gap:16px}
+ #climate section+section{padding:8px 0 0;border:0;border-top:1px solid var(--line)}
+ #weathers button{min-height:68px}
+}
+@media(max-height:350px){
+ #climate{padding:0}
+ #climate section{gap:6px}
+ #climate button{min-height:43px}
+ #weathers button{min-height:56px}
+}
+#climate #lamps{font-size:12px;color:#d2dedc;min-height:34px;gap:5px}
+#climate #lamps svg{width:17px}

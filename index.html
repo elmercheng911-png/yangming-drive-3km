@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+  <meta name="theme-color" content="#14211f">
+  <title>台2甲往金山 3 km · 陽明山跑山</title>
+  <meta name="description" content="從小油坑出發，沿台2甲往金山行駛 3 公里。自由切換九款汽機車、時間與山區天候。">
+  <link rel="preload" href="assets/main_2a/manifest.json" as="fetch" crossorigin>
+  <link rel="icon" href="./route.svg" type="image/svg+xml">
+  <script src="ios-nozoom.js"></script>
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="clock.css">
+  <script type="importmap">{"imports":{"three":"./vendor/three.module.min.js"}}</script>
+</head>
+<body>
+  <canvas id="world"></canvas>
+  <svg class="defs" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs>
+    <symbol id="peaks" viewBox="0 0 48 32"><path d="M2 27 18 4l6 9m-13 14L20 15l5 7 8-12 13 17H22" stroke-width="3.7" stroke-linejoin="miter"/></symbol>
+  </defs></svg>
+  <main id="hud">
+    <header>
+      <div class="course">
+        <button id="place" title="快速移動" aria-label="台2甲往金山 3 km，快速移動" aria-haspopup="dialog"><img src="./route.svg" alt="台2甲" width="36" height="34"><b id="location">往金山 <em>3 km</em></b><i data-icon="down"></i></button>
+        <button id="tour" title="自動巡航 (P)" aria-label="自動巡航" aria-pressed="false"><i data-icon="play"></i><span>巡航</span></button>
+        <button id="clock" aria-label="時間與氣候" aria-haspopup="dialog"></button>
+      </div>
+      <nav>
+        <button id="vehicle" title="選擇車輛 (V)"><i data-icon="car"></i><b id="model">GT</b><i data-icon="down"></i></button>
+        <button id="view" title="切換視角 (C)" aria-label="切換視角"><i data-icon="camera"></i><span>追車</span></button>
+        <button id="reset" title="返回道路 (R)" aria-label="返回道路"><i data-icon="reset"></i><span>重置</span></button>
+        <button id="sound" aria-label="引擎聲" title="引擎聲 (M)" aria-pressed="false"><i data-icon="mute"></i></button>
+        <button id="options" title="設定" aria-label="設定"><i data-icon="settings"></i></button>
+        <button id="full" title="全螢幕" aria-label="全螢幕"><i data-icon="expand"></i></button>
+      </nav>
+    </header>
+    <div id="progress"><div><span id="landmark"></span><strong id="metres">0</strong><span id="total"></span></div><div class="track"><div id="fill"></div></div></div>
+    <section id="meter">
+      <svg viewBox="0 0 220 160" id="dial" aria-hidden="true">
+        <path id="scale" pathLength="1"/><path id="rev" pathLength="1"/><g id="ticks"></g>
+      </svg>
+      <div id="reading"><b id="speed">0</b><div><b id="gear">N</b><small>km/h</small></div></div>
+      <div id="rpmLine"><span id="rpm">0</span> RPM <i data-icon="light" id="lit"></i></div>
+    </section>
+    <div id="navigation">
+    <svg id="map" viewBox="0 0 210 158" aria-label="路線圖">
+      <path id="under"/><path id="line"/><path id="trail" pathLength="1"/>
+      <circle id="begin" r="3"/><circle id="end" r="5"/><path id="arrow" d="M0 -12L8 9 0 5 -8 9Z"/>
+    </svg>
+    <div id="alt"><svg class="peaks"><use href="#peaks"/></svg> 海拔 <b id="height"></b> m</div>
+    </div>
+    <div id="hints"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> 行駛　<kbd>C</kbd> 視角　<kbd>R</kbd> 重置　<kbd>L</kbd> 車燈</div>
+    <small id="badge">街景實景參照・5090 OptiX 烘焙版</small>
+    <div id="touch">
+      <div id="wheel"><button id="left" aria-label="向左"><i data-icon="left"></i></button><button id="right" aria-label="向右"><i data-icon="right"></i></button></div>
+      <div id="pedals"><button id="brake"><i data-icon="brake"></i>煞車</button><button id="gas"><i data-icon="gas"></i>油門</button></div>
+    </div>
+    <button id="again" hidden><i data-icon="reset"></i>終點 · 回到起點</button>
+    <div id="toast" role="status" hidden></div>
+    <output id="perf" hidden></output>
+  </main>
+  <dialog id="panel" aria-labelledby="panelTitle">
+    <div class="heading"><h2 id="panelTitle"></h2><button id="close" aria-label="關閉"><i data-icon="x"></i></button></div>
+    <div id="choices"></div>
+    <footer id="garageActions" hidden>
+      <button id="orbitLeft" aria-label="向左旋轉"><i data-icon="left"></i></button>
+      <button id="orbitRight" aria-label="向右旋轉"><i data-icon="right"></i></button>
+      <button id="resumeDrive">繼續行駛<i data-icon="right"></i></button>
+    </footer>
+  </dialog>
+  <div id="loader" role="status">
+    <section>
+      <svg class="peaks"><use href="#peaks"/></svg>
+      <p>陽 明 山 跑 山</p>
+      <h1 id="title">台2甲往金山 3 km</h1>
+      <div class="track"><div id="bar"></div></div>
+      <div id="stage"><span id="status">正在啟動</span><b id="pct">0%</b></div>
+      <button id="retry" hidden onclick="location.reload()">再試一次</button>
+    </section>
+  </div>
+  <script type="module" src="main.js"></script>
+</body>
+</html>
