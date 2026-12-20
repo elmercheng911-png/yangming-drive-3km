@@ -200,3 +200,8 @@ h1{font-size:clamp(22px,5.5vw,30px);margin:0 0 38px;letter-spacing:1px;white-spa
  .touch #speed{font-size:38px}
  #touch #gas{height:110px}
 }
+
+#rider{border-left:1px solid var(--line);font-size:13px}
+#rider[aria-pressed=true]{color:var(--accent)}
+#rider.off{opacity:.55}
+#rider[hidden]{display:none}

@@ -8,6 +8,8 @@ import {setup} from './controls.js';
 import {makeClimate} from './climate.js';
 import {makeAtmosphere} from './atmosphere.js';
 import {prepareBaked} from './baked.js';
+import {addRoadside} from './roadside.js';
+import {setupRiderToggle} from './rider.js';
 
 const $=id=>document.getElementById(id);
 const touch=navigator.maxTouchPoints>0 || matchMedia('(pointer:coarse)').matches;
@@ -53,6 +55,14 @@ async function init(){
   game.car=makeCar(scene,cam,game.geo);
   place(0);
   controls=game.controls=setup(game);
+  setupRiderToggle(game,controls.say);
+  // Roadside landmarks and Taiwan road furniture load after the drive starts,
+  // and are placed again if some spots were in chunks not yet resident.
+  let tries=0;
+  const roadside=()=>addRoadside(game).then(r=>{
+    if(r.deferred.length && tries++<40) setTimeout(roadside,3000);
+  }).catch(error=>console.warn('roadside',error));
+  roadside();
   controls.bindRoute();
   progress(.98,'準備出發');
   await next();

@@ -1,6 +1,7 @@
 import * as T from 'three';
 import {GLTFLoader} from './vendor/GLTFLoader.js';
 import {motorcycleKit,makeRider} from './motorcycle.js';
+import {attachRider,poseRider,hasGlbRider} from './rider.js';
 
 // Coordinates from each export's seats, footrests, grips and mirrors, in metres.
 // Fork pitch, tyre radii, wheelbase and headlamp mounting come from the GLB.
@@ -161,6 +162,7 @@ export async function loadBike(id,file,body,M,H,rearMaterial){
   const head=scene.getObjectByName('headlight_lens'),tail=scene.getObjectByName('taillight_lens');
   if(!bars||!(front?.userData.radius>0)||!(rear?.userData.radius>0)||
      !head?.material?.emissive||!tail?.material?.emissive)throw Error('車輛模型缺少必要部件');
+  if(hasGlbRider(id))return loadUpgradeBike(id,scene,body,M,H);
   const fit=fittings[id],kit=motorcycleKit(M,H,fit);
   const axle=front.getWorldPosition(H.v()),wheelbase=rear.getWorldPosition(H.v()).z-axle.z;
   const axis=H.v(0,1,0).applyQuaternion(bars.quaternion);
@@ -192,4 +194,38 @@ export async function loadBike(id,file,body,M,H,rearMaterial){
   const [height,z]=fit.seat??[.79,.302];
   return {wheelbase,steeringLight:head.parent===bars,illuminate,update,
     eye:[0,height+.645,z-.065],eyePitch:-.24};
+}
+
+// New 5090/OpenAI GLB motorcycles already include mirrors and instruments.
+// They carry the toggleable GLB rider instead of the procedural one.
+const upgradeEyes={
+  benelli:[0,1.44,.20],
+  bmw_r90s:[0,1.47,.16],
+  super_cub_c125:[0,1.43,.27]
+};
+async function loadUpgradeBike(id,scene,body,M,H){
+  const front=scene.getObjectByName('front_wheel'),rear=scene.getObjectByName('rear_wheel');
+  const bars=scene.getObjectByName('steer_group');
+  const head=scene.getObjectByName('headlight_lens'),tail=scene.getObjectByName('taillight_lens');
+  const axle=front.getWorldPosition(H.v()),wheelbase=rear.getWorldPosition(H.v()).z-axle.z;
+  scene.traverse(node=>{
+    if(node.isMesh){node.castShadow=true;node.receiveShadow=true}
+    if(node.material?.isMeshStandardMaterial)node.material.onBeforeCompile=H.reflectSky;
+  });
+  body.add(scene);
+  let rider=null;
+  try{rider=await attachRider(id,body)}catch(error){console.warn('rider',error)}
+  const low=head.material.emissiveIntensity,run=tail.material.emissiveIntensity;
+  function illuminate(env,braking){
+    head.material.emissiveIntensity=env.lights?Math.max(2,low):0;
+    tail.material.emissiveIntensity=braking?4:run*(env.lights?1:.25);
+  }
+  function update({view,travel,steer}){
+    front.rotation.x-=travel/front.userData.radius;
+    rear.rotation.x-=travel/rear.userData.radius;
+    bars.rotation.y=-steer;
+    poseRider(rider,view);
+  }
+  return {wheelbase,steeringLight:head.parent===bars,illuminate,update,
+    eye:upgradeEyes[id],eyePitch:-.24};
 }
