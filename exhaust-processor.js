@@ -11,8 +11,6 @@ const voices={
   mt07:  {pipe:[101,199,475,959], decay:.011, edge:.55, order:[1,.98], intervals:[.75,1.25]},
   vespa150:{pipe:[134,242,484,1035], decay:.0084, edge:.28, order:[1]},
   drgbt: {pipe:[142,269,588,1165], decay:.007, edge:.46, order:[1]},
-  bmw_r90s:{pipe:[89,196,378,758], decay:.012, edge:.29, order:[1,.96]},
-  super_cub_c125:{pipe:[134,242,484,1035], decay:.0084, edge:.28, order:[1]},
   benelli:{order:[1], response:imperialeImpulse}
 };
 

@@ -12,8 +12,6 @@ const engines={
   vespa150:{idle:1620, launch:6200, drive:[248], up:7250, red:8400, delay:.2, cvt:true},
   drgbt: {idle:1770, launch:7290, drive:[275], up:8250, red:9520, delay:.2, cvt:true},
   // Scale sound RPM and the shift point together to retain the shift speeds.
-  bmw_r90s:{idle:950, launch:1980, drive:[470,305,210,150], up:5300, red:6000, delay:.26},
-  super_cub_c125:{idle:1500, launch:5200, drive:[260], up:7600, red:8200, delay:.2, cvt:true},
   benelli:{idle:1392,launch:3460, drive:[426,277,206,164,136].map(r=>r*1.28), up:4700*1.28, red:6500, delay:.29}
 };
 

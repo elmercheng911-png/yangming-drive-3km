@@ -501,9 +501,7 @@ export const vehicles={
   mt07:{...motorcycleSpec,launch:7.4,falloff:46,label:'Yamaha MT-07',short:'MT-07',file:'mt07.glb'},
   vespa150:{...motorcycleSpec,launch:3.65,falloff:30,label:'Vespa Sprint 150',short:'Sprint 150',file:'vespa150.glb'},
   drgbt:{...motorcycleSpec,launch:4.25,falloff:33,label:'SYM DRGBT',short:'DRGBT',file:'drgbt.glb'},
-  benelli:{...motorcycleSpec,label:'Benelli Imperiale 400',short:'Imperiale',file:'benelli_imperiale_400.glb',make:makeImperiale},
-  bmw_r90s:{...motorcycleSpec,launch:5.6,falloff:40,label:'1976 BMW R90S',short:'R90S',file:'bmw_r90s.glb'},
-  super_cub_c125:{...motorcycleSpec,launch:3.2,falloff:26,label:'Honda Super Cub C125',short:'Cub C125',file:'super_cub_c125.glb'}
+  benelli:{...motorcycleSpec,label:'Benelli Imperiale 400',short:'Imperiale',make:makeImperiale}
 };
 export function makeCar(scene,camera,geo){
   const chassis=group(scene),models=new Map(),pending=new Map();

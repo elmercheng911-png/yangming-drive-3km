@@ -1,29 +1,13 @@
 import * as T from 'three';
 
 // All six flora layers have world-space EXT_mesh_gpu_instancing matrices,
-// Gemini photorealistic alpha-cutout PBR atlas + vertex-color AO, and face order
-// graded from trunks/main limbs to layered foliage cards.
+// linear vertex colours and face order graded from trunks to fine leaves.
 const cell = x => Math.floor(x/32);
 const key = (x,z) => x*65536+z;
 function prepare(scene) {
   const grid = new Map(), levels = [], originals = new Set();
-  const srcMat = scene.children.find(n => n.isInstancedMesh && n.material?.map)?.material;
-  const map = srcMat?.map || null;
-  if (map) {
-    map.anisotropy = 4;
-    map.needsUpdate = true;
-  }
-  const material = map
-    ? new T.MeshLambertMaterial({
-        map,
-        vertexColors: true,
-        side: T.DoubleSide,
-        alphaTest: 0.42,
-        transparent: false,
-        depthWrite: true,
-      })
-    : new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide});
-  material.color.setScalar(map ? 0.94 : 0.83);
+  const material = new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide});
+  material.color.setScalar(.83);
   let total = 0;
   function level(mesh,fractions) {
     mesh.material = material;
@@ -40,16 +24,14 @@ function prepare(scene) {
     const match = /^Flora_(\w+?)_\d+/i.exec(node.name);
     if (!match || !node.isInstancedMesh) throw new Error('植被模型格式不符');
     const species = match[1].toLowerCase(), g = node.geometry;
-    const large = /tree|conifer|sapling|hillside/.test(species);
-    const medium = /shrub|hummock|bamboo|fern/.test(species);
-    const range = large ? 120 : medium ? 60 : species==='reed' ? 52 : 30;
+    const large = /tree|conifer|sapling/.test(species);
+    const medium = /shrub|hummock|bamboo/.test(species);
+    const range = large ? 108 : medium ? 52 : species==='reed' ? 47 : 26;
     const margin = large ? 7 : medium ? 3 : 1.6;
     const n = g.index.count/3, count = node.count;
     const data = node.instanceMatrix.array.slice();
     originals.add(node.material);
-    const near = level(node, map
-      ? (n<1200 ? [.80,.95,1] : [.45,.75,1])
-      : (n<600 ? [.54,.81,1] : n<2400 ? [.25,.5,1] : [.15,.38,1]));
+    const near = level(node,n<600 ? [.54,.81,1] : n<2400 ? [.25,.5,1] : [.15,.38,1]);
     node.layers.enable(1); // only nearby foliage casts onto the baked ground
     const farGeometry = new T.BufferGeometry();
     for (const [name,attr] of Object.entries(g.attributes)) farGeometry.setAttribute(name,attr);
@@ -57,10 +39,8 @@ function prepare(scene) {
     const distant = new T.InstancedMesh(farGeometry,material,count);
     distant.name = node.name+'_far';
     scene.add(distant);
-    const far = level(distant, map
-      ? (n<1200 ? [.60,.82,1] : [.30,.55,.85])
-      : (n<600 ? [.14,.21,.42] : n<2400 ? [.13,.2,.32] :
-         n<15000 ? [.078,.13,.23] : [.065,.1,.18]));
+    const far = level(distant,n<600 ? [.14,.21,.42] : n<2400 ? [.13,.2,.32] :
+      n<15000 ? [.078,.13,.23] : [.065,.1,.18]);
     total += count;
     for (let offset = 0; offset < data.length; offset += 16) {
       const x = data[offset+12], z = data[offset+14], id = key(cell(x),cell(z));
@@ -70,12 +50,7 @@ function prepare(scene) {
       grid.get(id).push({x,z,margin,near,far,data,offset,r2:radius*radius,rank:0});
     }
   }
-  for (const original of originals) {
-    if (original && original !== material) {
-      if (original.map === map) original.map = null; // keep shared atlas alive on material
-      original.dispose();
-    }
-  }
+  for (const original of originals) original.dispose();
   return {grid,levels,total};
 }
 
@@ -93,7 +68,7 @@ export function makeFlora(scene) {
     const changed = quality!==oldQuality;
     oldX=x; oldZ=z; oldQuality=quality; oldFov=camera.fov; oldAspect=camera.aspect;
     last.copy(forward);
-    const range = [.85,1.25,1.8][quality], radius = 120*range;
+    const range = [.85,1.25,1.8][quality], radius = 108*range;
     const limit = [165000,520000,1450000][quality];
     const nearRadius = [.16,.22,.28][quality];
     const halfFov = Math.atan(Math.tan(camera.fov*Math.PI/360)*camera.aspect)+.18;
@@ -158,4 +133,3 @@ export function makeFlora(scene) {
   if (scene) update.add(scene);
   return update;
 }
-
